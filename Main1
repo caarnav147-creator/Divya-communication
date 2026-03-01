@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Billing & Stock Software</title>
+  <style>
+    body { font-family: Arial; background:#f4f4f4; padding:20px; }
+    h2 { color:#333; }
+    input, button { padding:8px; margin:5px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+    button { cursor:pointer; }
+  </style>
+</head>
+<body>
+
+<h2>Add Stock Item</h2>
+<input id="itemName" placeholder="Item Name">
+<input id="itemPrice" placeholder="Price">
+<input id="itemQty" placeholder="Quantity">
+<button onclick="addItem()">Add Item</button>
+
+<h2>Create Bill</h2>
+<input id="customer" placeholder="Customer Name">
+<input id="saleItem" placeholder="Item Name">
+<input id="saleQty" placeholder="Quantity">
+<button onclick="sellItem()">Sell</button>
+
+<h2>Stock</h2>
+<table id="stockTable">
+  <tr><th>Item</th><th>Price</th><th>Qty</th></tr>
+</table>
+
+<h2>Bills</h2>
+<table id="billTable">
+  <tr><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th></tr>
+</table>
+
+<script>
+let stock = JSON.parse(localStorage.getItem("stock")) || [];
+let bills = JSON.parse(localStorage.getItem("bills")) || [];
+
+function saveData(){
+  localStorage.setItem("stock", JSON.stringify(stock));
+  localStorage.setItem("bills", JSON.stringify(bills));
+}
+
+function addItem(){
+  stock.push({
+    name:itemName.value,
+    price:+itemPrice.value,
+    qty:+itemQty.value
+  });
+  saveData();
+  displayStock();
+}
+
+function sellItem(){
+  let item = stock.find(i=>i.name==saleItem.value);
+  if(!item || item.qty < saleQty.value){
+    alert("Stock not available");
+    return;
+  }
+  item.qty -= saleQty.value;
+  let total = item.price * saleQty.value;
+  bills.push({
+    customer:customer.value,
+    item:item.name,
+    qty:saleQty.value,
+    total:total
+  });
+  saveData();
+  displayStock();
+  displayBills();
+}
+
+function displayStock(){
+  stockTable.innerHTML="<tr><th>Item</th><th>Price</th><th>Qty</th></tr>";
+  stock.forEach(i=>{
+    stockTable.innerHTML+=`<tr><td>${i.name}</td><td>${i.price}</td><td>${i.qty}</td></tr>`;
+  });
+}
+
+function displayBills(){
+  billTable.innerHTML="<tr><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th></tr>";
+  bills.forEach(b=>{
+    billTable.innerHTML+=`<tr><td>${b.customer}</td><td>${b.item}</td><td>${b.qty}</td><td>₹${b.total}</td></tr>`;
+  });
+}
+
+displayStock();
+displayBills();
+</script>
+
+</body>
+</html>
